@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -27,7 +26,6 @@
       align-items: center;
     }
     .screen.active { display: flex; }
-
     .header {
       width: 100%;
       display: flex;
@@ -253,7 +251,6 @@
 </head>
 <body>
 
-  <!-- 1. MAIN MENU SCREEN -->
   <div id="menuScreen" class="screen active">
     <div class="header">
       <div class="title">IFNANBINGO</div>
@@ -285,7 +282,6 @@
     <div id="menuMsg" style="color:#ffd700; font-weight:bold; margin-top:6px;"></div>
   </div>
 
-  <!-- 2. HOW TO PLAY SCREEN -->
   <div id="rulesScreen" class="screen">
     <div class="header">
       <div class="title">HOW TO PLAY</div>
@@ -303,7 +299,6 @@
     <button class="menu-btn btn-secondary" onclick="showScreen('menuScreen')">BACK TO MENU</button>
   </div>
 
-  <!-- 3. ACTIVE GAME SCREEN -->
   <div id="gameScreen" class="screen">
     <div class="top-nav">
       <button class="back-btn" onclick="exitToMenu()">← Menu</button>
@@ -353,3 +348,8 @@
     }
 
     function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+    }
+
+
