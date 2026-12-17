@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,6 +6,7 @@
   <title>IFNANBINGO</title>
   <script src="https://telegram.org"></script>
   <style>
+    * { box-sizing: border-box; }
     body {
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       background: radial-gradient(circle at top, #1b1448, #0b091e);
@@ -18,17 +18,26 @@
       align-items: center;
       min-height: 100vh;
     }
-    .header {
+    .screen {
       width: 100%;
       max-width: 360px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+    .screen.active { display: flex; }
+
+    /* Top Bar */
+    .header {
+      width: 100%;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 16px;
     }
     .title {
       font-size: 22px;
-      font-weight: 800;
+      font-weight: 900;
       color: #ffd700;
       letter-spacing: 1px;
     }
@@ -41,15 +50,118 @@
       color: #ffd700;
       font-size: 14px;
     }
+
+    /* Menu Screen */
+    .logo-badge {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffd700, #ff8c00);
+      color: #111;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-weight: 900;
+      font-size: 26px;
+      box-shadow: 0 0 25px rgba(255, 215, 0, 0.5);
+      margin: 10px 0 14px;
+    }
+    .logo-badge span { font-size: 11px; letter-spacing: 1px; }
+    .menu-card {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 215, 0, 0.35);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .menu-label {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+      display: block;
+      font-weight: 600;
+    }
+    .row-options {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .opt-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 215, 0, 0.4);
+      background: #1e293b;
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .opt-btn.selected {
+      background: #ffd700;
+      color: #0f172a;
+    }
+    input[type="number"] {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #ffd700;
+      background: #0f172a;
+      color: #ffd700;
+      font-size: 16px;
+      font-weight: bold;
+      text-align: center;
+    }
+    .menu-btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .btn-play {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(34, 197, 94, 0.4);
+    }
+    .btn-secondary {
+      background: #1e293b;
+      color: #ffd700;
+      border: 1px solid #ffd700;
+      font-size: 15px;
+    }
+
+    /* Game Screen */
+    .top-nav {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .back-btn {
+      background: #334155;
+      color: #fff;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+    }
     .caller-box {
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(255, 215, 0, 0.4);
       border-radius: 14px;
       padding: 12px;
       width: 100%;
-      max-width: 340px;
       text-align: center;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .current-ball {
       display: inline-flex;
@@ -63,7 +175,7 @@
       font-size: 22px;
       font-weight: 900;
       box-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
     .history {
       font-size: 12px;
@@ -75,7 +187,6 @@
       grid-template-columns: repeat(5, 1fr);
       gap: 6px;
       width: 100%;
-      max-width: 340px;
       background: rgba(255, 255, 255, 0.06);
       padding: 10px;
       border-radius: 16px;
@@ -86,7 +197,7 @@
       font-weight: 900;
       font-size: 20px;
       color: #ffd700;
-      padding: 6px 0;
+      padding: 4px 0;
     }
     .cell {
       aspect-ratio: 1;
@@ -99,14 +210,12 @@
       font-weight: bold;
       cursor: pointer;
       user-select: none;
-      transition: 0.15s;
       border: 1px solid rgba(255, 255, 255, 0.1);
     }
     .cell.marked {
       background: linear-gradient(135deg, #ffd700, #f59e0b);
       color: #0f172a;
       transform: scale(0.95);
-      box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
     }
     .cell.free {
       background: #10b981;
@@ -116,11 +225,10 @@
     .controls {
       display: flex;
       gap: 10px;
-      margin-top: 16px;
+      margin-top: 14px;
       width: 100%;
-      max-width: 340px;
     }
-    button {
+    .controls button {
       flex: 1;
       padding: 14px;
       border: none;
@@ -129,49 +237,104 @@
       font-weight: 800;
       cursor: pointer;
     }
-    .btn-bingo {
-      background: linear-gradient(135deg, #22c55e, #16a34a);
-      color: white;
-    }
-    .btn-new {
-      background: #334155;
-      color: #ffd700;
-      border: 1px solid #ffd700;
-    }
+    .btn-bingo { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; }
+    .btn-new { background: #334155; color: #ffd700; border: 1px solid #ffd700; }
     #status {
-      margin-top: 12px;
+      margin-top: 10px;
       font-weight: bold;
       text-align: center;
       color: #ffd700;
       min-height: 22px;
     }
+    .rules-list {
+      text-align: left;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #e2e8f0;
+      padding-left: 18px;
+    }
   </style>
 </head>
 <body>
-  <div class="header">
-    <div class="title">IFNANBINGO</div>
-    <div class="balance">Coins: <span id="coins">100</span></div>
+
+  <!-- 1. MAIN MENU SCREEN -->
+  <div id="menuScreen" class="screen active">
+    <div class="header">
+      <div class="title">IFNANBINGO</div>
+      <div class="balance">Coins: <span class="coinCount">100</span></div>
+    </div>
+
+    <div class="logo-badge">B-75<span>IFNANBINGO</span></div>
+
+    <div class="menu-card">
+      <label class="menu-label">Choose Your Card Number (1 - 100):</label>
+      <input type="number" id="cardNumberInput" min="1" max="100" value="7" />
+
+      <label class="menu-label" style="margin-top:14px;">Caller Speed:</label>
+      <div class="row-options">
+        <button class="opt-btn selected" id="speedNormal" onclick="setSpeed(3500, 'speedNormal')">Normal (3.5s)</button>
+        <button class="opt-btn" id="speedFast" onclick="setSpeed(2000, 'speedFast')">Fast (2s)</button>
+      </div>
+
+      <label class="menu-label">Sound Effects:</label>
+      <div class="row-options" style="margin-bottom:0;">
+        <button class="opt-btn selected" id="soundOn" onclick="setSound(true)">Sound ON</button>
+        <button class="opt-btn" id="soundOff" onclick="setSound(false)">Sound OFF</button>
+      </div>
+    </div>
+
+    <button class="menu-btn btn-play" onclick="openGame()">PLAY GAME (-10 Coins)</button>
+    <button class="menu-btn btn-secondary" onclick="showScreen('rulesScreen')">HOW TO PLAY</button>
+    <button class="menu-btn btn-secondary" onclick="claimDailyBonus()">DAILY FREE +50 COINS</button>
+    <div id="menuMsg" style="color:#ffd700; font-weight:bold; margin-top:6px;"></div>
   </div>
 
-  <div class="caller-box">
-    <div class="current-ball" id="currentBall">--</div>
-    <div class="history" id="history">Waiting for first number...</div>
+  <!-- 2. HOW TO PLAY SCREEN -->
+  <div id="rulesScreen" class="screen">
+    <div class="header">
+      <div class="title">HOW TO PLAY</div>
+      <div class="balance">Coins: <span class="coinCount">100</span></div>
+    </div>
+    <div class="menu-card">
+      <ul class="rules-list">
+        <li>Pick your lucky <b>Card Number (1–100)</b> in the lobby.</li>
+        <li>Each round costs <b>10 Coins</b> to enter.</li>
+        <li>Watch the golden ball at the top call numbers from <b>B1 to O75</b>.</li>
+        <li>Tap matching numbers on your 5x5 grid as they are called.</li>
+        <li>Complete any <b>horizontal row, vertical column, or diagonal</b> and tap <b>BINGO!</b> to win <b>+50 Coins</b>!</li>
+      </ul>
+    </div>
+    <button class="menu-btn btn-secondary" onclick="showScreen('menuScreen')">BACK TO MENU</button>
   </div>
 
-  <div class="bingo-grid" id="grid">
-    <div class="col-header">B</div>
-    <div class="col-header">I</div>
-    <div class="col-header">N</div>
-    <div class="col-header">G</div>
-    <div class="col-header">O</div>
-  </div>
+  <!-- 3. ACTIVE GAME SCREEN -->
+  <div id="gameScreen" class="screen">
+    <div class="top-nav">
+      <button class="back-btn" onclick="exitToMenu()">← Menu</button>
+      <div style="font-weight:800; color:#ffd700;">Card #<span id="activeCardNum">7</span></div>
+      <div class="balance">Coins: <span class="coinCount">100</span></div>
+    </div>
 
-  <div class="controls">
-    <button class="btn-bingo" onclick="checkBingo()">BINGO!</button>
-    <button class="btn-new" onclick="startNewGame()">New Card (-10)</button>
-  </div>
+    <div class="caller-box">
+      <div class="current-ball" id="currentBall">--</div>
+      <div class="history" id="history">Waiting for first number...</div>
+    </div>
 
-  <div id="status"></div>
+    <div class="bingo-grid" id="grid">
+      <div class="col-header">B</div>
+      <div class="col-header">I</div>
+      <div class="col-header">N</div>
+      <div class="col-header">G</div>
+      <div class="col-header">O</div>
+    </div>
+
+    <div class="controls">
+      <button class="btn-bingo" onclick="checkBingo()">BINGO!</button>
+      <button class="btn-new" onclick="startNewGame()">New Card (-10)</button>
+    </div>
+
+    <div id="status"></div>
+  </div>
 
   <script>
     if (window.Telegram && window.Telegram.WebApp) {
@@ -179,137 +342,378 @@
     }
 
     let coins = 100;
+    let callSpeed = 3500;
+    let soundEnabled = true;
+    let bonusClaimed = false;
+
     let board = [];
     let marked = [];
     let calledNumbers = new Set();
     let callTimer = null;
     let gameOver = false;
 
-    function getRandomRange(min, max, count) {
-      const nums = [];
-      while (nums.length < count) {
-        const n = Math.floor(Math.random() * (max - min + 1)) + min;
-        if (!nums.includes(n)) nums.push(n);
-      }
-      return nums;
+    function updateCoinsUI() {
+      document.querySelectorAll('.coinCount').forEach(el => el.textContent = coins);
     }
 
-    function getLetter(num) {
-      if (num <= 15) return 'B';
-      if (num <= 30) return 'I';
-      if (num <= 45) return 'N';
-      if (num <= 60) return 'G';
-      return 'O';
+    function showScreen(screenId) {
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IFNANBINGO</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(circle at top, #1b1448, #0b091e);
+      color: #ffffff;
+      margin: 0;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .screen {
+      width: 100%;
+      max-width: 360px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+    .screen.active { display: flex; }
+
+    /* Top Bar */
+    .header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .title {
+      font-size: 22px;
+      font-weight: 900;
+      color: #ffd700;
+      letter-spacing: 1px;
+    }
+    .balance {
+      background: rgba(255, 215, 0, 0.15);
+      border: 1px solid #ffd700;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-weight: bold;
+      color: #ffd700;
+      font-size: 14px;
     }
 
-    function generateCard() {
-      const cols = [
-        getRandomRange(1, 15, 5),
-        getRandomRange(16, 30, 5),
-        getRandomRange(31, 45, 5),
-        getRandomRange(46, 60, 5),
-        getRandomRange(61, 75, 5)
-      ];
-      board = Array.from({ length: 5 }, (_, r) =>
-        Array.from({ length: 5 }, (_, c) => cols[c][r])
-      );
-      marked = Array.from({ length: 5 }, () => Array(5).fill(false));
-      board[2][2] = 'FREE';
-      marked[2][2] = true;
+    /* Menu Screen */
+    .logo-badge {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffd700, #ff8c00);
+      color: #111;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-weight: 900;
+      font-size: 26px;
+      box-shadow: 0 0 25px rgba(255, 215, 0, 0.5);
+      margin: 10px 0 14px;
+    }
+    .logo-badge span { font-size: 11px; letter-spacing: 1px; }
+    .menu-card {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 215, 0, 0.35);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .menu-label {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+      display: block;
+      font-weight: 600;
+    }
+    .row-options {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .opt-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 215, 0, 0.4);
+      background: #1e293b;
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .opt-btn.selected {
+      background: #ffd700;
+      color: #0f172a;
+    }
+    input[type="number"] {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #ffd700;
+      background: #0f172a;
+      color: #ffd700;
+      font-size: 16px;
+      font-weight: bold;
+      text-align: center;
+    }
+    .menu-btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .btn-play {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(34, 197, 94, 0.4);
+    }
+    .btn-secondary {
+      background: #1e293b;
+      color: #ffd700;
+      border: 1px solid #ffd700;
+      font-size: 15px;
     }
 
-    function renderGrid() {
-      const grid = document.getElementById('grid');
-      grid.querySelectorAll('.cell').forEach(el => el.remove());
+    /* Game Screen */
+    .top-nav {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .back-btn {
+      background: #334155;
+      color: #fff;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .caller-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 215, 0, 0.4);
+      border-radius: 14px;
+      padding: 12px;
+      width: 100%;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .current-ball {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffd700, #ff9900);
+      color: #111;
+      font-size: 22px;
+      font-weight: 900;
+      box-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
+      margin-bottom: 6px;
+    }
+    .history {
+      font-size: 12px;
+      color: #cbd5e1;
+      min-height: 18px;
+    }
+    .bingo-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 10px;
+      border-radius: 16px;
+      border: 2px solid #ffd700;
+    }
+    .col-header {
+      text-align: center;
+      font-weight: 900;
+      font-size: 20px;
+      color: #ffd700;
+      padding: 4px 0;
+    }
+    .cell {
+      aspect-ratio: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #1e293b;
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      user-select: none;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .cell.marked {
+      background: linear-gradient(135deg, #ffd700, #f59e0b);
+      color: #0f172a;
+      transform: scale(0.95);
+    }
+    .cell.free {
+      background: #10b981;
+      color: #fff;
+      font-size: 12px;
+    }
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      width: 100%;
+    }
+    .controls button {
+      flex: 1;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-bingo { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; }
+    .btn-new { background: #334155; color: #ffd700; border: 1px solid #ffd700; }
+    #status {
+      margin-top: 10px;
+      font-weight: bold;
+      text-align: center;
+      color: #ffd700;
+      min-height: 22px;
+    }
+    .rules-list {
+      text-align: left;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #e2e8f0;
+      padding-left: 18px;
+    }
+  </style>
+</head>
+<body>
 
-      for (let r = 0; r < 5; r++) {
-        for (let c = 0; c < 5; c++) {
-          const cell = document.createElement('div');
-          cell.className = 'cell';
-          const val = board[r][c];
-          cell.textContent = val;
+  <!-- 1. MAIN MENU SCREEN -->
+  <div id="menuScreen" class="screen active">
+    <div class="header">
+      <div class="title">IFNANBINGO</div>
+      <div class="balance">Coins: <span class="coinCount">100</span></div>
+    </div>
 
-          if (val === 'FREE') {
-            cell.classList.add('free', 'marked');
-          } else {
-            if (marked[r][c]) cell.classList.add('marked');
-            cell.onclick = () => toggleCell(r, c, val);
-          }
-          grid.appendChild(cell);
-        }
-      }
+    <div class="logo-badge">B-75<span>IFNANBINGO</span></div>
+
+    <div class="menu-card">
+      <label class="menu-label">Choose Your Card Number (1 - 100):</label>
+      <input type="number" id="cardNumberInput" min="1" max="100" value="7" />
+
+      <label class="menu-label" style="margin-top:14px;">Caller Speed:</label>
+      <div class="row-options">
+        <button class="opt-btn selected" id="speedNormal" onclick="setSpeed(3500, 'speedNormal')">Normal (3.5s)</button>
+        <button class="opt-btn" id="speedFast" onclick="setSpeed(2000, 'speedFast')">Fast (2s)</button>
+      </div>
+
+      <label class="menu-label">Sound Effects:</label>
+      <div class="row-options" style="margin-bottom:0;">
+        <button class="opt-btn selected" id="soundOn" onclick="setSound(true)">Sound ON</button>
+        <button class="opt-btn" id="soundOff" onclick="setSound(false)">Sound OFF</button>
+      </div>
+    </div>
+
+    <button class="menu-btn btn-play" onclick="openGame()">PLAY GAME (-10 Coins)</button>
+    <button class="menu-btn btn-secondary" onclick="showScreen('rulesScreen')">HOW TO PLAY</button>
+    <button class="menu-btn btn-secondary" onclick="claimDailyBonus()">DAILY FREE +50 COINS</button>
+    <div id="menuMsg" style="color:#ffd700; font-weight:bold; margin-top:6px;"></div>
+  </div>
+
+  <!-- 2. HOW TO PLAY SCREEN -->
+  <div id="rulesScreen" class="screen">
+    <div class="header">
+      <div class="title">HOW TO PLAY</div>
+      <div class="balance">Coins: <span class="coinCount">100</span></div>
+    </div>
+    <div class="menu-card">
+      <ul class="rules-list">
+        <li>Pick your lucky <b>Card Number (1–100)</b> in the lobby.</li>
+        <li>Each round costs <b>10 Coins</b> to enter.</li>
+        <li>Watch the golden ball at the top call numbers from <b>B1 to O75</b>.</li>
+        <li>Tap matching numbers on your 5x5 grid as they are called.</li>
+        <li>Complete any <b>horizontal row, vertical column, or diagonal</b> and tap <b>BINGO!</b> to win <b>+50 Coins</b>!</li>
+      </ul>
+    </div>
+    <button class="menu-btn btn-secondary" onclick="showScreen('menuScreen')">BACK TO MENU</button>
+  </div>
+
+  <!-- 3. ACTIVE GAME SCREEN -->
+  <div id="gameScreen" class="screen">
+    <div class="top-nav">
+      <button class="back-btn" onclick="exitToMenu()">← Menu</button>
+      <div style="font-weight:800; color:#ffd700;">Card #<span id="activeCardNum">7</span></div>
+      <div class="balance">Coins: <span class="coinCount">100</span></div>
+    </div>
+
+    <div class="caller-box">
+      <div class="current-ball" id="currentBall">--</div>
+      <div class="history" id="history">Waiting for first number...</div>
+    </div>
+
+    <div class="bingo-grid" id="grid">
+      <div class="col-header">B</div>
+      <div class="col-header">I</div>
+      <div class="col-header">N</div>
+      <div class="col-header">G</div>
+      <div class="col-header">O</div>
+    </div>
+
+    <div class="controls">
+      <button class="btn-bingo" onclick="checkBingo()">BINGO!</button>
+      <button class="btn-new" onclick="startNewGame()">New Card (-10)</button>
+    </div>
+
+    <div id="status"></div>
+  </div>
+
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.expand();
     }
 
-    function toggleCell(r, c, val) {
-      if (gameOver) return;
-      if (!calledNumbers.has(val)) {
-        document.getElementById('status').textContent = `${val} has not been called yet!`;
-        return;
-      }
-      marked[r][c] = !marked[r][c];
-      document.getElementById('status').textContent = '';
-      renderGrid();
+    let coins = 100;
+    let callSpeed = 3500;
+    let soundEnabled = true;
+    let bonusClaimed = false;
+
+    let board = [];
+    let marked = [];
+    let calledNumbers = new Set();
+    let callTimer = null;
+    let gameOver = false;
+
+    function updateCoinsUI() {
+      document.querySelectorAll('.coinCount').forEach(el => el.textContent = coins);
     }
 
-    function callNextNumber() {
-      if (gameOver || calledNumbers.size >= 75) {
-        clearInterval(callTimer);
-        return;
-      }
-      let next;
-      do {
-        next = Math.floor(Math.random() * 75) + 1;
-      } while (calledNumbers.has(next));
+    function showScreen(screenId) {
 
-      calledNumbers.add(next);
-      document.getElementById('currentBall').textContent = `${getLetter(next)}${next}`;
-      const recent = Array.from(calledNumbers).slice(-6).map(n => `${getLetter(n)}${n}`);
-      document.getElementById('history').textContent = 'Recent: ' + recent.join(' • ');
-    }
-
-    function checkBingo() {
-      if (gameOver) return;
-      let win = false;
-
-      for (let i = 0; i < 5; i++) {
-        if (marked[i].every(Boolean)) win = true;
-        if ([0, 1, 2, 3, 4].every(r => marked[r][i])) win = true;
-      }
-      if ([0, 1, 2, 3, 4].every(i => marked[i][i])) win = true;
-      if ([0, 1, 2, 3, 4].every(i => marked[i][4 - i])) win = true;
-
-      if (win) {
-        gameOver = true;
-        clearInterval(callTimer);
-        coins += 50;
-        document.getElementById('coins').textContent = coins;
-        document.getElementById('status').textContent = '🎉 BINGO! You won +50 Coins!';
-      } else {
-        document.getElementById('status').textContent = 'Not a Bingo yet—keep marking called numbers!';
-      }
-    }
-
-    function startNewGame() {
-      if (coins < 10) {
-        document.getElementById('status').textContent = 'Not enough coins!';
-        return;
-      }
-      coins -= 10;
-      document.getElementById('coins').textContent = coins;
-      gameOver = false;
-      calledNumbers.clear();
-      document.getElementById('currentBall').textContent = '--';
-      document.getElementById('history').textContent = 'New round started!';
-      document.getElementById('status').textContent = '';
-
-      generateCard();
-      renderGrid();
-      clearInterval(callTimer);
-      callNextNumber();
-      callTimer = setInterval(callNextNumber, 3500);
-    }
-
-    startNewGame();
-  </script>
-</body>
-</html>
