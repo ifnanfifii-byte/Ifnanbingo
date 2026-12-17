@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -173,8 +174,9 @@
   <div id="status"></div>
 
   <script>
-    const tg = window.Telegram.WebApp;
-    tg.expand();
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.expand();
+    }
 
     let coins = 100;
     let board = [];
